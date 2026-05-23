@@ -1,0 +1,36 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# MSBuild
+[Bb]in/
+[Oo]bj/
+
+# Build outputs
+x64/
+[Bb]uild/
+[Dd]ebug/
+[Rr]elease/
+
+# C/C++ intermediates
+*.ilk
+*.pdb
+*.idb
+*.obj
+*.tlog
+*.log
+*.pch
+*.ipch
+*.iobj
+*.ipdb
+*.exp
+*.lib
+
+# Executables
+*.exe
+
+# Misc
+*.recipe
