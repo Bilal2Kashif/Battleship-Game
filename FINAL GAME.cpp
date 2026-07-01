@@ -2,15 +2,40 @@
 #include <cstdlib>
 #include <conio.h>
 #include <cstring>
+#define NOMINMAX
+#include <windows.h>
 using namespace std;
-const int SIZE = 11;
+const int GRID_SIZE = 11;
 
-void attack_blue(char grid[SIZE][SIZE]) // To start board
+// ---------- Color helpers (added) ----------
+int getColorForChar(char c)
+{
+	switch (c)
+	{
+	case 'C': return 11; // Carrier - Light Aqua
+	case 'B': return 13; // Battleship - Light Purple
+	case 'K': return 14; // Cruiser - Light Yellow
+	case 'S': return 10; // Submarine - Light Green
+	case 'D': return 9;  // Destroyer - Light Blue
+	case 'H': return 12; // Hit - Light Red
+	case 'M': return 8;  // Miss - Gray
+	default:  return 7;  // Water / headers - White
+	}
+}
+
+void setColor(int color)
+{
+	HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+	SetConsoleTextAttribute(hConsole, color);
+}
+// ---------------------------------------------
+
+void attack_blue(char grid[GRID_SIZE][GRID_SIZE]) // To start board
 {
 	char alpha = 'A';
 	grid[0][0] = 'O';
 
-	for (int col = 1; col < SIZE; col++) // Column header
+	for (int col = 1; col < GRID_SIZE; col++) // Column header
 	{
 		if (col == 10)
 		{
@@ -22,26 +47,26 @@ void attack_blue(char grid[SIZE][SIZE]) // To start board
 		}
 	}
 
-	for (int row = 1; row < SIZE; row++) // Row header
+	for (int row = 1; row < GRID_SIZE; row++) // Row header
 	{
 		grid[row][0] = alpha++;
 	}
 
-	for (int row = 1; row < SIZE; row++)
+	for (int row = 1; row < GRID_SIZE; row++)
 	{
-		for (int col = 1; col < SIZE; col++)
+		for (int col = 1; col < GRID_SIZE; col++)
 		{
 			grid[row][col] = '-';
 		}
 	}
 }
 
-void blue_board(char grid[SIZE][SIZE]) // To start board
+void blue_board(char grid[GRID_SIZE][GRID_SIZE]) // To start board
 {
 	char alpha = 'A';
 	grid[0][0] = 'O';
 
-	for (int col = 1; col < SIZE; col++) // Column header
+	for (int col = 1; col < GRID_SIZE; col++) // Column header
 	{
 		if (col == 10)
 		{
@@ -53,26 +78,26 @@ void blue_board(char grid[SIZE][SIZE]) // To start board
 		}
 	}
 
-	for (int row = 1; row < SIZE; row++) // Row header
+	for (int row = 1; row < GRID_SIZE; row++) // Row header
 	{
 		grid[row][0] = alpha++;
 	}
 
-	for (int row = 1; row < SIZE; row++)
+	for (int row = 1; row < GRID_SIZE; row++)
 	{
-		for (int col = 1; col < SIZE; col++)
+		for (int col = 1; col < GRID_SIZE; col++)
 		{
 			grid[row][col] = '-';
 		}
 	}
 }
 
-void attack_red(char grid[SIZE][SIZE]) // To start board
+void attack_red(char grid[GRID_SIZE][GRID_SIZE]) // To start board
 {
 	char alpha = 'A';
 	grid[0][0] = 'O';
 
-	for (int col = 1; col < SIZE; col++) // Column header
+	for (int col = 1; col < GRID_SIZE; col++) // Column header
 	{
 		if (col == 10)
 		{
@@ -84,26 +109,26 @@ void attack_red(char grid[SIZE][SIZE]) // To start board
 		}
 	}
 
-	for (int row = 1; row < SIZE; row++) // Row header
+	for (int row = 1; row < GRID_SIZE; row++) // Row header
 	{
 		grid[row][0] = alpha++;
 	}
 
-	for (int row = 1; row < SIZE; row++)
+	for (int row = 1; row < GRID_SIZE; row++)
 	{
-		for (int col = 1; col < SIZE; col++)
+		for (int col = 1; col < GRID_SIZE; col++)
 		{
 			grid[row][col] = '-';
 		}
 	}
 }
 
-void red_board(char grid[SIZE][SIZE]) // To start board
+void red_board(char grid[GRID_SIZE][GRID_SIZE]) // To start board
 {
 	char alpha = 'A';
 	grid[0][0] = 'O';
 
-	for (int col = 1; col < SIZE; col++) // Column header
+	for (int col = 1; col < GRID_SIZE; col++) // Column header
 	{
 		if (col == 10)
 		{
@@ -115,38 +140,47 @@ void red_board(char grid[SIZE][SIZE]) // To start board
 		}
 	}
 
-	for (int row = 1; row < SIZE; row++) // Row header
+	for (int row = 1; row < GRID_SIZE; row++) // Row header
 	{
 		grid[row][0] = alpha++;
 	}
 
-	for (int row = 1; row < SIZE; row++)
+	for (int row = 1; row < GRID_SIZE; row++)
 	{
-		for (int col = 1; col < SIZE; col++)
+		for (int col = 1; col < GRID_SIZE; col++)
 		{
 			grid[row][col] = '-';
 		}
 	}
 }
 
-void print(char grid[SIZE][SIZE])
+void print(char grid[GRID_SIZE][GRID_SIZE])
 {
 	cout << endl;
-	for (int row = 0; row < SIZE; row++)
+	for (int row = 0; row < GRID_SIZE; row++)
 	{
-		for (int col = 0; col < SIZE; col++)
+		for (int col = 0; col < GRID_SIZE; col++)
 		{
+			if (row == 0 || col == 0) // added: header row/column - keep default color
+			{
+				setColor(7);
+			}
+			else
+			{
+				setColor(getColorForChar(grid[row][col])); // added: color per board cell
+			}
 			cout << grid[row][col] << ' ';
 		}
 		cout << endl;
 	}
+	setColor(7); // added: reset to default white after printing the grid
 	cout << endl;
 }
 
-bool carrier(char grid[SIZE][SIZE], char dir, int col, int row)
+bool carrier(char grid[GRID_SIZE][GRID_SIZE], char dir, int col, int row)
 {
 	bool is_valid = true;
-	if (col < SIZE&& col >= 1 && row < SIZE && row >= 1)
+	if (col < GRID_SIZE&& col >= 1 && row < GRID_SIZE && row >= 1)
 	{
 		if (dir == 'u' || dir == 'U') // Carrier facing up
 		{
@@ -288,10 +322,10 @@ bool carrier(char grid[SIZE][SIZE], char dir, int col, int row)
 	return is_valid;
 }
 
-bool battleship(char grid[SIZE][SIZE], char dir, int col, int row)
+bool battleship(char grid[GRID_SIZE][GRID_SIZE], char dir, int col, int row)
 {
 	bool is_valid = true;
-	if (col < SIZE&& col >= 1 && row < SIZE && row >= 1)
+	if (col < GRID_SIZE&& col >= 1 && row < GRID_SIZE && row >= 1)
 	{
 		if (dir == 'u' || dir == 'U')
 		{
@@ -431,10 +465,10 @@ bool battleship(char grid[SIZE][SIZE], char dir, int col, int row)
 	return is_valid;
 }
 
-bool cruiser(char grid[SIZE][SIZE], char dir, int col, int row)
+bool cruiser(char grid[GRID_SIZE][GRID_SIZE], char dir, int col, int row)
 {
 	bool is_valid = true;
-	if (col < SIZE&& col >= 1 && row < SIZE && row >= 1)
+	if (col < GRID_SIZE&& col >= 1 && row < GRID_SIZE && row >= 1)
 	{
 		if (dir == 'u' || dir == 'U')
 		{
@@ -574,10 +608,10 @@ bool cruiser(char grid[SIZE][SIZE], char dir, int col, int row)
 	return is_valid;
 }
 
-bool submarine(char grid[SIZE][SIZE], char dir, int col, int row)
+bool submarine(char grid[GRID_SIZE][GRID_SIZE], char dir, int col, int row)
 {
 	bool is_valid = true;
-	if (col < SIZE&& col >= 1 && row < SIZE && row >= 1)
+	if (col < GRID_SIZE&& col >= 1 && row < GRID_SIZE && row >= 1)
 	{
 		if (dir == 'u' || dir == 'U')
 		{
@@ -717,10 +751,10 @@ bool submarine(char grid[SIZE][SIZE], char dir, int col, int row)
 	return is_valid;
 }
 
-bool destroyer(char grid[SIZE][SIZE], char dir, int col, int row)
+bool destroyer(char grid[GRID_SIZE][GRID_SIZE], char dir, int col, int row)
 {
 	bool is_valid = true;
-	if (col < SIZE&& col >= 1 && row < SIZE && row >= 1)
+	if (col < GRID_SIZE&& col >= 1 && row < GRID_SIZE && row >= 1)
 	{
 		if (dir == 'u' || dir == 'U')
 		{
@@ -1014,7 +1048,7 @@ char input_dir(char ch)
 	}
 }
 
-void ship_placement(char blue[SIZE][SIZE], char red[SIZE][SIZE])
+void ship_placement(char blue[GRID_SIZE][GRID_SIZE], char red[GRID_SIZE][GRID_SIZE])
 {
 	bool valid = false;
 	cout << "Player Blue's ship placement turn: " << endl << endl;
@@ -1112,10 +1146,10 @@ void ship_placement(char blue[SIZE][SIZE], char red[SIZE][SIZE])
 	cout << "Player Red's ship placement turn ends! " << endl << endl;
 }
 
-int check_ships(char board[SIZE][SIZE])
+int check_ships(char board[GRID_SIZE][GRID_SIZE])
 {
 	int check = 0;
-	void check_carrier(char board[SIZE][SIZE]);
+	void check_carrier(char board[GRID_SIZE][GRID_SIZE]);
 	{
 		bool found = false;
 		for (int row = 1; row < 11; row++)
@@ -1135,7 +1169,7 @@ int check_ships(char board[SIZE][SIZE])
 		}
 	}
 
-	void check_battleship(char board[SIZE][SIZE]);
+	void check_battleship(char board[GRID_SIZE][GRID_SIZE]);
 	{
 		bool found = false;
 		for (int row = 1; row < 11; row++)
@@ -1155,7 +1189,7 @@ int check_ships(char board[SIZE][SIZE])
 		}
 	}
 
-	void check_cruiser(char board[SIZE][SIZE]);
+	void check_cruiser(char board[GRID_SIZE][GRID_SIZE]);
 	{
 		bool found = false;
 		for (int row = 1; row < 11; row++)
@@ -1175,7 +1209,7 @@ int check_ships(char board[SIZE][SIZE])
 		}
 	}
 
-	void check_submarine(char board[SIZE][SIZE]);
+	void check_submarine(char board[GRID_SIZE][GRID_SIZE]);
 	{
 		bool found = false;
 		for (int row = 1; row < 11; row++)
@@ -1195,7 +1229,7 @@ int check_ships(char board[SIZE][SIZE])
 		}
 	}
 
-	void check_destroyer(char board[SIZE][SIZE]);
+	void check_destroyer(char board[GRID_SIZE][GRID_SIZE]);
 	{
 		bool found = false;
 		for (int row = 1; row < 11; row++)
@@ -1217,7 +1251,7 @@ int check_ships(char board[SIZE][SIZE])
 	return check;
 }
 
-void shoot(char attack[SIZE][SIZE], char board[SIZE][SIZE])
+void shoot(char attack[GRID_SIZE][GRID_SIZE], char board[GRID_SIZE][GRID_SIZE])
 {
 	char row;
 	int col;
@@ -1292,7 +1326,7 @@ void shoot(char attack[SIZE][SIZE], char board[SIZE][SIZE])
 	}
 }
 
-bool blue_turn(char attack[SIZE][SIZE], char board[SIZE][SIZE], char enemy[SIZE][SIZE])
+bool blue_turn(char attack[GRID_SIZE][GRID_SIZE], char board[GRID_SIZE][GRID_SIZE], char enemy[GRID_SIZE][GRID_SIZE])
 {
 	cout << "Press any key to start Player Blue's turn! ";
 
@@ -1324,7 +1358,7 @@ bool blue_turn(char attack[SIZE][SIZE], char board[SIZE][SIZE], char enemy[SIZE]
 	}
 }
 
-bool red_turn(char attack[SIZE][SIZE], char board[SIZE][SIZE], char enemy[SIZE][SIZE])
+bool red_turn(char attack[GRID_SIZE][GRID_SIZE], char board[GRID_SIZE][GRID_SIZE], char enemy[GRID_SIZE][GRID_SIZE])
 {
 	cout << "Press any key to start Player Red's turn! ";
 
@@ -1358,10 +1392,10 @@ bool red_turn(char attack[SIZE][SIZE], char board[SIZE][SIZE], char enemy[SIZE][
 
 int main()
 {
-	char blue_grid[SIZE][SIZE];
-	char blue_attack[SIZE][SIZE];
-	char red_grid[SIZE][SIZE];
-	char red_attack[SIZE][SIZE];
+	char blue_grid[GRID_SIZE][GRID_SIZE];
+	char blue_attack[GRID_SIZE][GRID_SIZE];
+	char red_grid[GRID_SIZE][GRID_SIZE];
+	char red_attack[GRID_SIZE][GRID_SIZE];
 	bool game_over = false;
 	bool blue_wins = false;
 	bool red_wins = false;
